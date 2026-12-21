@@ -1,0 +1,1394 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>暖光番茄鐘｜專注時間管理</title>
+  <style>
+    /* 暖色調設計系統變數 */
+    :root {
+      --bg-page: #faf6ee;       /* 米白底色 */
+      --bg-card: #fffcf5;       /* 柔和卡片白 */
+      --bg-warm: #f3ebd8;       /* 米黃強調區塊 */
+      --bg-warm-hover: #ebe0c6;
+      --border: #e5d8bc;
+      --text-main: #3f3428;     /* 深暖棕 */
+      --text-muted: #766653;    /* 柔和灰棕 */
+      --accent-focus: #c86d51;  /* 溫潤赤陶紅（專注） */
+      --accent-focus-hover: #b35d42;
+      --accent-break: #6f8f6b;  /* 鼠尾草綠（休息） */
+      --accent-break-hover: #5e7c5b;
+      --accent-warn: #b8843f;   /* 琥珀色（中斷） */
+      --shadow: 0 10px 30px rgba(107, 84, 52, 0.08);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: "Helvetica Neue", Arial, "PingFang TC", "Microsoft JhengHei", sans-serif;
+      background-color: var(--bg-page);
+      color: var(--text-main);
+      line-height: 1.65;
+      min-height: 100vh;
+      padding: 32px 16px 56px;
+    }
+
+    .container {
+      max-width: 780px;
+      margin: 0 auto;
+    }
+
+    /* 頁首區 */
+    header {
+      text-align: center;
+      margin-bottom: 24px;
+      position: relative;
+    }
+
+    .header-title-row {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      margin-bottom: 6px;
+      position: relative;
+    }
+
+    header h1 {
+      font-size: 1.85rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      color: var(--text-main);
+      margin-bottom: 0;
+    }
+
+    header p {
+      font-size: 0.95rem;
+      color: var(--text-muted);
+    }
+
+    /* 溫和微動畫 */
+    @keyframes gentleSwing {
+      0%, 100% { transform: rotate(-4deg); }
+      50% { transform: rotate(4deg); }
+    }
+
+    @keyframes gentleFloat {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-4px); }
+    }
+
+    @keyframes steamRise {
+      0% { opacity: 0.25; transform: translateY(2px); }
+      50% { opacity: 0.85; transform: translateY(-2px); }
+      100% { opacity: 0.25; transform: translateY(-6px); }
+    }
+
+    .anim-swing {
+      transform-origin: center center;
+      animation: gentleSwing 3.6s ease-in-out infinite;
+    }
+
+    .anim-float {
+      animation: gentleFloat 4s ease-in-out infinite;
+    }
+
+    .anim-steam {
+      animation: steamRise 2.8s ease-in-out infinite;
+    }
+
+    .anim-steam-delay {
+      animation: steamRise 2.8s ease-in-out 0.9s infinite;
+    }
+
+    .header-leaf {
+      display: inline-flex;
+      opacity: 0.9;
+    }
+
+    /* 強制數字等寬且關閉斜線／點狀零 */
+    .numeric-clean {
+      font-variant-numeric: tabular-nums lining-nums;
+      font-feature-settings: "tnum" 1, "lnum" 1, "zero" 0;
+    }
+
+    /* 三種時間模式選擇區 */
+    .mode-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin-bottom: 22px;
+    }
+
+    .mode-card {
+      background: var(--bg-card);
+      border: 2px solid var(--border);
+      border-radius: 16px;
+      padding: 16px 14px;
+      text-align: left;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      font-family: inherit;
+      color: inherit;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .mode-card:hover {
+      background: var(--bg-warm);
+      border-color: #d6c39e;
+      transform: translateY(-2px);
+    }
+
+    .mode-card.active {
+      background: var(--bg-warm);
+      border-color: var(--accent-focus);
+      box-shadow: 0 6px 16px rgba(200, 109, 81, 0.14);
+    }
+
+    .mode-card-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 4px;
+    }
+
+    .mode-icon {
+      flex-shrink: 0;
+      width: 34px;
+      height: 34px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: rgba(243, 235, 216, 0.7);
+      border-radius: 10px;
+    }
+
+    .mode-card.active .mode-icon {
+      background: rgba(255, 252, 245, 0.85);
+    }
+
+    .mode-title {
+      font-size: 1.05rem;
+      font-weight: 700;
+      margin-bottom: 2px;
+      color: var(--text-main);
+    }
+
+    .mode-time {
+      display: inline-block;
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: var(--accent-focus);
+      background: rgba(200, 109, 81, 0.1);
+      padding: 2px 8px;
+      border-radius: 999px;
+      margin-bottom: 8px;
+    }
+
+    .mode-desc {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      line-height: 1.45;
+    }
+
+    /* 計時主卡片 */
+    .timer-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      padding: 36px 24px 30px;
+      text-align: center;
+      box-shadow: var(--shadow);
+      margin-bottom: 22px;
+      transition: background-color 0.35s ease, border-color 0.35s ease;
+    }
+
+    .timer-card.is-break {
+      background: #f4f7f1;
+      border-color: #d3dfd0;
+    }
+
+    /* 階段主視覺小插圖區 */
+    .phase-illustration {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 76px;
+      margin-bottom: 10px;
+    }
+
+    .phase-illustration .scene {
+      display: none;
+    }
+
+    .phase-illustration .scene.active {
+      display: block;
+    }
+
+    .phase-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 16px;
+      border-radius: 999px;
+      font-size: 0.95rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      background: var(--bg-warm);
+      color: var(--accent-focus);
+      margin-bottom: 16px;
+    }
+
+    .timer-card.is-break .phase-badge {
+      background: #e2ece0;
+      color: var(--accent-break);
+    }
+
+    .phase-switch {
+      display: inline-flex;
+      background: var(--bg-warm);
+      border-radius: 999px;
+      padding: 4px;
+      gap: 4px;
+      margin-bottom: 18px;
+    }
+
+    .phase-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-family: inherit;
+      font-size: 0.88rem;
+      font-weight: 600;
+      padding: 6px 16px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .phase-btn.active {
+      background: var(--bg-card);
+      color: var(--text-main);
+      box-shadow: 0 2px 6px rgba(63, 52, 40, 0.08);
+    }
+
+    .time-display {
+      font-family: "Helvetica Neue", Arial, "PingFang TC", "Microsoft JhengHei", sans-serif;
+      font-size: clamp(4.2rem, 14vw, 6.6rem);
+      font-weight: 700;
+      line-height: 1.05;
+      letter-spacing: 0.04em;
+      color: var(--text-main);
+      margin: 8px 0 20px;
+      user-select: none;
+    }
+
+    .progress-track {
+      width: 100%;
+      max-width: 440px;
+      height: 8px;
+      background: var(--bg-warm);
+      border-radius: 999px;
+      margin: 0 auto 24px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--accent-focus);
+      border-radius: 999px;
+      transition: width 0.4s linear, background-color 0.3s ease;
+    }
+
+    .timer-card.is-break .progress-fill {
+      background: var(--accent-break);
+    }
+
+    .controls {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 22px;
+    }
+
+    .btn {
+      border: none;
+      border-radius: 12px;
+      padding: 12px 24px;
+      font-family: inherit;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .btn-primary {
+      background: var(--accent-focus);
+      color: #fffcf5;
+      min-width: 132px;
+    }
+
+    .btn-primary:hover {
+      background: var(--accent-focus-hover);
+    }
+
+    .timer-card.is-break .btn-primary {
+      background: var(--accent-break);
+    }
+
+    .timer-card.is-break .btn-primary:hover {
+      background: var(--accent-break-hover);
+    }
+
+    .btn-secondary {
+      background: var(--bg-warm);
+      color: var(--text-main);
+    }
+
+    .btn-secondary:hover {
+      background: var(--bg-warm-hover);
+    }
+
+    .btn-interrupt {
+      background: transparent;
+      color: var(--accent-warn);
+      border: 1.5px solid #dec398;
+    }
+
+    .btn-interrupt:hover {
+      background: #fbf2e1;
+    }
+
+    /* 提示訊息 */
+    .toast {
+      font-size: 0.9rem;
+      color: var(--accent-break);
+      min-height: 1.5em;
+      font-weight: 600;
+      margin-bottom: 12px;
+    }
+
+    /* 循環點點與統計 */
+    .cycle-status {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      font-size: 0.92rem;
+      color: var(--text-muted);
+      padding-top: 16px;
+      border-top: 1px dashed var(--border);
+    }
+
+    .dots {
+      display: inline-flex;
+      gap: 8px;
+    }
+
+    .dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: var(--bg-warm-hover);
+      border: 1.5px solid #d4c29e;
+      transition: all 0.25s ease;
+    }
+
+    .dot.done {
+      background: var(--accent-focus);
+      border-color: var(--accent-focus);
+    }
+
+    /* 下方說明與紀錄區 */
+    .info-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+
+    .panel {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 20px;
+    }
+
+    .panel-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+
+    .panel-title-wrap {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .panel-icon {
+      flex-shrink: 0;
+      display: inline-flex;
+      align-items: center;
+    }
+
+    .panel h2 {
+      font-size: 1.02rem;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    .panel p,
+    .panel li {
+      font-size: 0.9rem;
+      color: var(--text-muted);
+    }
+
+    .panel ul {
+      padding-left: 18px;
+      display: grid;
+      gap: 8px;
+    }
+
+    .btn-clear {
+      padding: 4px 10px;
+      font-size: 0.78rem;
+      border-radius: 8px;
+    }
+
+    .interrupt-list {
+      list-style: none;
+      padding-left: 0 !important;
+      max-height: 150px;
+      overflow-y: auto;
+      margin-top: 10px;
+    }
+
+    .interrupt-item {
+      background: var(--bg-warm);
+      border-radius: 10px;
+      padding: 8px 12px;
+      font-size: 0.85rem;
+      color: var(--text-main);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .empty-log {
+      font-size: 0.86rem;
+      color: #9a8b77;
+      padding: 8px 0;
+    }
+
+    /* 今日待辦表格區塊 */
+    .todo-panel {
+      margin-bottom: 22px;
+    }
+
+    .todo-form {
+      display: flex;
+      gap: 10px;
+      margin: 12px 0 16px;
+      flex-wrap: wrap;
+    }
+
+    .todo-input {
+      flex: 1 1 240px;
+      padding: 10px 14px;
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      background: var(--bg-page);
+      color: var(--text-main);
+      font-family: inherit;
+      font-size: 0.95rem;
+      outline: none;
+      transition: border-color 0.2s ease, background-color 0.2s ease;
+    }
+
+    .todo-input:focus {
+      border-color: var(--accent-focus);
+      background: #fffcf5;
+    }
+
+    .todo-est-input {
+      width: 112px;
+      flex: 0 0 auto;
+    }
+
+    .btn-add-todo {
+      padding: 10px 18px;
+      font-size: 0.95rem;
+      min-width: auto;
+    }
+
+    .todo-table-wrap {
+      width: 100%;
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      background: var(--bg-page);
+    }
+
+    .todo-table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 480px;
+      font-size: 0.92rem;
+    }
+
+    .todo-table th,
+    .todo-table td {
+      padding: 12px 14px;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+      vertical-align: middle;
+    }
+
+    .todo-table th {
+      background: var(--bg-warm);
+      color: var(--text-main);
+      font-weight: 700;
+      font-size: 0.86rem;
+      letter-spacing: 0.03em;
+    }
+
+    .todo-table tbody tr:last-child td {
+      border-bottom: none;
+    }
+
+    .todo-table tbody tr:hover {
+      background: rgba(243, 235, 216, 0.45);
+    }
+
+    .todo-check {
+      width: 18px;
+      height: 18px;
+      accent-color: var(--accent-break);
+      cursor: pointer;
+    }
+
+    .todo-task-text {
+      color: var(--text-main);
+      word-break: break-word;
+    }
+
+    .todo-row.done .todo-task-text {
+      text-decoration: line-through;
+      color: #9a8b77;
+    }
+
+    .todo-badge {
+      display: inline-block;
+      background: var(--bg-warm);
+      color: var(--accent-focus);
+      padding: 2px 10px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 700;
+    }
+
+    .btn-del-todo {
+      background: transparent;
+      border: 1px solid #dec398;
+      color: var(--accent-warn);
+      border-radius: 8px;
+      padding: 4px 10px;
+      font-size: 0.8rem;
+      cursor: pointer;
+      transition: background-color 0.2s ease;
+    }
+
+    .btn-del-todo:hover {
+      background: #fbf2e1;
+    }
+
+    .todo-empty {
+      text-align: center !important;
+      color: #9a8b77;
+      padding: 22px 14px !important;
+      font-size: 0.88rem;
+    }
+
+    /* 底部極簡裝飾列 */
+    .footer-doodles {
+      margin-top: 28px;
+      padding-top: 18px;
+      border-top: 1px dashed var(--border);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      color: var(--text-muted);
+      font-size: 0.84rem;
+    }
+
+    .doodle-row {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 20px;
+      flex-wrap: wrap;
+      opacity: 0.92;
+    }
+
+    /* 響應式設計 */
+    @media (max-width: 680px) {
+      .mode-grid,
+      .info-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .timer-card {
+        padding: 28px 18px 24px;
+      }
+
+      .controls .btn {
+        flex: 1 1 auto;
+        min-width: 110px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- 頁首 -->
+    <header>
+      <div class="header-title-row">
+        <!-- 左側輕盈小葉子 -->
+        <span class="header-leaf anim-float" aria-hidden="true">
+          <svg width="26" height="26" viewBox="0 0 32 32" fill="none">
+            <path d="M8 24C8 14 15 7 25 6C24 16 17 23 8 24Z" fill="#90ad8b" opacity="0.85"/>
+            <path d="M8 24C12 18 17 13 23 8" stroke="#6f8f6b" stroke-width="2" stroke-linecap="round"/>
+            <circle cx="9" cy="9" r="2" fill="#e6b978"/>
+          </svg>
+        </span>
+
+        <!-- 扁平鬧鐘小插圖 -->
+        <span class="anim-swing" aria-hidden="true" style="display:inline-flex;">
+          <svg width="42" height="42" viewBox="0 0 48 48" fill="none">
+            <!-- 陰影 -->
+            <ellipse cx="24" cy="43" rx="14" ry="3" fill="#e5d8bc" opacity="0.8"/>
+            <!-- 左右圓鈴 -->
+            <circle cx="13" cy="12" r="5.5" fill="#e6b978"/>
+            <circle cx="35" cy="12" r="5.5" fill="#e6b978"/>
+            <circle cx="13" cy="12" r="3" fill="#f3ebd8" opacity="0.65"/>
+            <circle cx="35" cy="12" r="3" fill="#f3ebd8" opacity="0.65"/>
+            <!-- 腳架 -->
+            <path d="M15 38L12 42M33 38L36 42" stroke="#b8843f" stroke-width="3" stroke-linecap="round"/>
+            <!-- 鬧鐘主體 -->
+            <circle cx="24" cy="26" r="15" fill="#c86d51"/>
+            <circle cx="24" cy="26" r="11.5" fill="#fffcf5"/>
+            <!-- 刻度 -->
+            <circle cx="24" cy="17.5" r="1.1" fill="#c86d51"/>
+            <circle cx="24" cy="34.5" r="1.1" fill="#c86d51"/>
+            <circle cx="15.5" cy="26" r="1.1" fill="#c86d51"/>
+            <circle cx="32.5" cy="26" r="1.1" fill="#c86d51"/>
+            <!-- 時針分針 -->
+            <path d="M24 26V20.5" stroke="#3f3428" stroke-width="2.2" stroke-linecap="round"/>
+            <path d="M24 26L28.5 28.5" stroke="#c86d51" stroke-width="2.2" stroke-linecap="round"/>
+            <circle cx="24" cy="26" r="2" fill="#3f3428"/>
+          </svg>
+        </span>
+
+        <h1>暖光番茄鐘</h1>
+
+        <!-- 右側小星芒與小葉 -->
+        <span class="header-leaf" aria-hidden="true">
+          <svg width="24" height="24" viewBox="0 0 32 32" fill="none">
+            <path d="M16 5L18.2 12.8L26 15L18.2 17.2L16 25L13.8 17.2L6 15L13.8 12.8L16 5Z" fill="#e6b978" opacity="0.9"/>
+            <circle cx="25" cy="8" r="2" fill="#c86d51" opacity="0.65"/>
+          </svg>
+        </span>
+      </div>
+      <p>核心原則：專注工作與短暫休息交替循環，每完成 4 個循環後再休息 15～30 分鐘。</p>
+    </header>
+
+    <!-- 三種時間模式選擇 -->
+    <section class="mode-grid" aria-label="時間模式選擇">
+      <button class="mode-card active" data-mode="classic" type="button">
+        <div class="mode-card-head">
+          <div class="mode-title">經典番茄鐘</div>
+          <span class="mode-icon" aria-hidden="true">
+            <!-- 圓潤小番茄 -->
+            <svg width="26" height="26" viewBox="0 0 32 32" fill="none">
+              <ellipse cx="16" cy="18.5" rx="11" ry="9.5" fill="#c86d51"/>
+              <ellipse cx="12" cy="15.5" rx="2.8" ry="1.6" transform="rotate(-24 12 15.5)" fill="#fffcf5" opacity="0.45"/>
+              <path d="M16 9.5C15 6.5 13 5 10.5 5.5C12.5 7 13.5 8.2 14 9.5" fill="#6f8f6b"/>
+              <path d="M16 9.5C17 6.5 19 5 21.5 5.5C19.5 7 18.5 8.2 18 9.5" fill="#6f8f6b"/>
+              <path d="M16 9.5V5.5" stroke="#5e7c5b" stroke-width="2" stroke-linecap="round"/>
+              <path d="M16 10.5L13 12.5M16 10.5L19 12.5" stroke="#6f8f6b" stroke-width="1.8" stroke-linecap="round"/>
+            </svg>
+          </span>
+        </div>
+        <div class="mode-time numeric-clean">25 分鐘 / 5 分鐘</div>
+        <div class="mode-desc">瑣碎、可切片的雜事，例如回信、整理</div>
+      </button>
+
+      <button class="mode-card" data-mode="efficient" type="button">
+        <div class="mode-card-head">
+          <div class="mode-title">高效節奏</div>
+          <span class="mode-icon" aria-hidden="true">
+            <!-- 筆記本與鉛筆 -->
+            <svg width="26" height="26" viewBox="0 0 32 32" fill="none">
+              <rect x="6" y="6" width="16" height="20" rx="3" fill="#e5d8bc"/>
+              <rect x="8.5" y="6" width="13.5" height="20" rx="2.5" fill="#fffcf5" stroke="#c7b28f" stroke-width="1.5"/>
+              <line x1="11.5" y1="12" x2="19" y2="12" stroke="#c7b28f" stroke-width="1.8" stroke-linecap="round"/>
+              <line x1="11.5" y1="16" x2="19" y2="16" stroke="#c7b28f" stroke-width="1.8" stroke-linecap="round"/>
+              <line x1="11.5" y1="20" x2="16.5" y2="20" stroke="#c7b28f" stroke-width="1.8" stroke-linecap="round"/>
+              <!-- 小鉛筆 -->
+              <g transform="rotate(28 24 17)">
+                <rect x="22" y="8" width="4.5" height="14" rx="1.2" fill="#e6b978"/>
+                <path d="M22 22L24.25 26L26.5 22H22Z" fill="#f3ebd8"/>
+                <path d="M23.5 24.7L24.25 26L25 24.7H23.5Z" fill="#3f3428"/>
+                <rect x="22" y="6.8" width="4.5" height="2.4" rx="1" fill="#c86d51"/>
+              </g>
+            </svg>
+          </span>
+        </div>
+        <div class="mode-time numeric-clean">52 分鐘 / 17 分鐘</div>
+        <div class="mode-desc">一般工作，跟高中上課節奏差不多</div>
+      </button>
+
+      <button class="mode-card" data-mode="brac" type="button">
+        <div class="mode-card-head">
+          <div class="mode-title">進階 BRAC</div>
+          <span class="mode-icon" aria-hidden="true">
+            <!-- 翻開的書與小書籤 -->
+            <svg width="26" height="26" viewBox="0 0 32 32" fill="none">
+              <path d="M4.5 10C4.5 8.8 5.4 8 6.5 8H13.5C14.9 8 16 9.1 16 10.5V24.5C16 23.4 14.9 22.5 13.5 22.5H6.5C5.4 22.5 4.5 21.7 4.5 20.5V10Z" fill="#fffcf5" stroke="#6f8f6b" stroke-width="1.8" stroke-linejoin="round"/>
+              <path d="M27.5 10C27.5 8.8 26.6 8 25.5 8H18.5C17.1 8 16 9.1 16 10.5V24.5C16 23.4 17.1 22.5 18.5 22.5H25.5C26.6 22.5 27.5 21.7 27.5 20.5V10Z" fill="#fffcf5" stroke="#6f8f6b" stroke-width="1.8" stroke-linejoin="round"/>
+              <line x1="8" y1="13" x2="13" y2="13" stroke="#90ad8b" stroke-width="1.6" stroke-linecap="round"/>
+              <line x1="8" y1="17" x2="13" y2="17" stroke="#90ad8b" stroke-width="1.6" stroke-linecap="round"/>
+              <line x1="19" y1="13" x2="24" y2="13" stroke="#90ad8b" stroke-width="1.6" stroke-linecap="round"/>
+              <!-- 赤陶紅書籤 -->
+              <path d="M21 8V16.5L22.5 15L24 16.5V8H21Z" fill="#c86d51"/>
+            </svg>
+          </span>
+        </div>
+        <div class="mode-time numeric-clean">90 分鐘 / 15 分鐘</div>
+        <div class="mode-desc">需要長時間深度專注，例如寫作、編程</div>
+      </button>
+    </section>
+
+    <!-- 計時主畫面 -->
+    <main class="timer-card" id="timerCard">
+      <!-- 隨階段切換的療癒小插圖 -->
+      <div class="phase-illustration" aria-hidden="true">
+        <!-- 專注：書本 + 小扁鬧鐘 -->
+        <svg class="scene active" id="sceneFocus" width="132" height="72" viewBox="0 0 132 72" fill="none">
+          <ellipse cx="66" cy="64" rx="46" ry="5" fill="#f3ebd8"/>
+          <!-- 左側翻開的書 -->
+          <path d="M20 34C20 31.8 21.8 30 24 30H44C47.3 30 50 32.7 50 36V58C50 55.8 47.3 54 44 54H24C21.8 54 20 52.2 20 50V34Z" fill="#fffcf5" stroke="#c7b28f" stroke-width="2" stroke-linejoin="round"/>
+          <path d="M80 34C80 31.8 78.2 30 76 30H56C52.7 30 50 32.7 50 36V58C50 55.8 52.7 54 56 54H76C78.2 54 80 52.2 80 50V34Z" fill="#fffcf5" stroke="#c7b28f" stroke-width="2" stroke-linejoin="round"/>
+          <path d="M27 38H43M27 44H41M57 38H73M57 44H69" stroke="#d9c9ab" stroke-width="2" stroke-linecap="round"/>
+          <path d="M68 30V41L71 38.5L74 41V30H68Z" fill="#6f8f6b"/>
+          <!-- 右側小扁鬧鐘 -->
+          <g class="anim-swing" style="transform-origin: 96px 40px;">
+            <circle cx="85" cy="24" r="5" fill="#e6b978"/>
+            <circle cx="107" cy="24" r="5" fill="#e6b978"/>
+            <path d="M86 54L83 59M106 54L109 59" stroke="#b8843f" stroke-width="3" stroke-linecap="round"/>
+            <circle cx="96" cy="40" r="16" fill="#c86d51"/>
+            <circle cx="96" cy="40" r="12" fill="#fffcf5"/>
+            <path d="M96 40V33M96 40L101 43" stroke="#3f3428" stroke-width="2.4" stroke-linecap="round"/>
+            <circle cx="96" cy="40" r="2" fill="#c86d51"/>
+          </g>
+          <!-- 點綴小葉 -->
+          <path d="M16 20C18 14 23 11 28 12C26 17 22 20 16 20Z" fill="#90ad8b" opacity="0.75"/>
+          <circle cx="114" cy="14" r="2.2" fill="#e6b978"/>
+        </svg>
+
+        <!-- 短休息：溫熱茶杯冒熱氣 -->
+        <svg class="scene" id="sceneBreak" width="124" height="72" viewBox="0 0 124 72" fill="none">
+          <ellipse cx="62" cy="63" rx="38" ry="5" fill="#dce7d9"/>
+          <!-- 熱氣 -->
+          <path class="anim-steam" d="M51 24C49 19 53 16 51 11" stroke="#90ad8b" stroke-width="2.4" stroke-linecap="round"/>
+          <path class="anim-steam-delay" d="M62 22C60 17 64 14 62 9" stroke="#6f8f6b" stroke-width="2.4" stroke-linecap="round"/>
+          <path class="anim-steam" d="M73 24C71 19 75 16 73 11" stroke="#90ad8b" stroke-width="2.4" stroke-linecap="round"/>
+          <!-- 杯墊 -->
+          <rect x="34" y="57" width="56" height="5" rx="2.5" fill="#c5d6c1"/>
+          <!-- 把手 -->
+          <path d="M80 34H86C91 34 94 37.5 94 42C94 46.5 91 50 86 50H80" stroke="#6f8f6b" stroke-width="4" stroke-linecap="round"/>
+          <!-- 杯身 -->
+          <path d="M40 30H82V47C82 53.6 76.6 58 70 58H52C45.4 58 40 53.6 40 47V30Z" fill="#fffcf5" stroke="#6f8f6b" stroke-width="2.4"/>
+          <ellipse cx="61" cy="30" rx="20" ry="3.5" fill="#d9a679"/>
+          <!-- 小愛心與葉子點綴 -->
+          <path d="M56 44C56 41.5 59 41.5 61 43.8C63 41.5 66 41.5 66 44C66 47.2 61 50 61 50C61 50 56 47.2 56 44Z" fill="#e6b978" opacity="0.85"/>
+          <circle cx="28" cy="24" r="2.5" fill="#e6b978" opacity="0.7"/>
+          <path d="M95 19C98 15 103 14 106 16C104 20 100 21 95 19Z" fill="#90ad8b" opacity="0.8"/>
+        </svg>
+
+        <!-- 長休息：打開的書 + 小植栽 + 暖陽 -->
+        <svg class="scene" id="sceneLongBreak" width="136" height="72" viewBox="0 0 136 72" fill="none">
+          <ellipse cx="68" cy="64" rx="48" ry="5" fill="#dce7d9"/>
+          <!-- 柔和太陽 -->
+          <g class="anim-float">
+            <circle cx="68" cy="20" r="10" fill="#e6b978" opacity="0.9"/>
+            <path d="M68 5V8M68 32V35M53 20H56M80 20H83M57 10L59.5 12.5M76.5 27.5L79 30M79 10L76.5 12.5M59.5 27.5L57 30" stroke="#e6b978" stroke-width="2" stroke-linecap="round"/>
+          </g>
+          <!-- 左側小植栽 -->
+          <path d="M24 46H40L38 61H26L24 46Z" fill="#c86d51"/>
+          <rect x="22" y="43" width="20" height="4" rx="2" fill="#d9876c"/>
+          <path d="M32 43C32 34 26 29 20 31C22 37 26 41 32 43Z" fill="#6f8f6b"/>
+          <path d="M32 43C32 32 38 27 44 30C42 36 38 40 32 43Z" fill="#90ad8b"/>
+          <!-- 右側打開的書 -->
+          <path d="M54 41C54 39 55.8 37.5 58 37.5H77C80 37.5 82.5 39.8 82.5 42.5V60C82.5 58.2 80 56.8 77 56.8H58C55.8 56.8 54 55.2 54 53.2V41Z" fill="#fffcf5" stroke="#c7b28f" stroke-width="2" stroke-linejoin="round"/>
+          <path d="M111 41C111 39 109.2 37.5 107 37.5H88C85 37.5 82.5 39.8 82.5 42.5V60C82.5 58.2 85 56.8 88 56.8H107C109.2 56.8 111 55.2 111 53.2V41Z" fill="#fffcf5" stroke="#c7b28f" stroke-width="2" stroke-linejoin="round"/>
+          <path d="M61 44H75M61 49H73M90 44H104M90 49H100" stroke="#d9c9ab" stroke-width="2" stroke-linecap="round"/>
+          <path d="M97 37.5V47L99.5 44.8L102 47V37.5H97Z" fill="#c86d51"/>
+        </svg>
+      </div>
+
+      <div>
+        <span class="phase-badge" id="phaseBadge">專注中・經典番茄鐘</span>
+      </div>
+
+      <div class="phase-switch" role="tablist" aria-label="切換階段">
+        <button class="phase-btn active" id="btnFocusTab" type="button" role="tab">專注</button>
+        <button class="phase-btn" id="btnBreakTab" type="button" role="tab">休息</button>
+        <button class="phase-btn numeric-clean" id="btnLongBreakTab" type="button" role="tab">長休息 20 分</button>
+      </div>
+
+      <div class="time-display numeric-clean" id="timeDisplay">25:00</div>
+
+      <div class="progress-track" aria-hidden="true">
+        <div class="progress-fill" id="progressFill"></div>
+      </div>
+
+      <div class="controls">
+        <button class="btn btn-primary" id="startPauseBtn" type="button">開始專注</button>
+        <button class="btn btn-secondary" id="resetBtn" type="button">重設</button>
+        <button class="btn btn-interrupt" id="interruptBtn" type="button">被打斷・作廢記錄</button>
+      </div>
+
+      <div class="toast" id="statusToast" aria-live="polite"></div>
+
+      <div class="cycle-status numeric-clean">
+        <span>本輪進度：</span>
+        <span class="dots" id="cycleDots">
+          <span class="dot"></span>
+          <span class="dot"></span>
+          <span class="dot"></span>
+          <span class="dot"></span>
+        </span>
+        <span id="cycleText">已完成 0 / 4 個循環（累積 0 顆）</span>
+      </div>
+    </main>
+
+    <!-- 今日待辦表格 -->
+    <section class="panel todo-panel" aria-label="今日待辦清單">
+      <div class="panel-header">
+        <div class="panel-title-wrap">
+          <span class="panel-icon" aria-hidden="true">
+            <svg width="22" height="22" viewBox="0 0 28 28" fill="none">
+              <rect x="4" y="4" width="20" height="20" rx="4" fill="#fffcf5" stroke="#6f8f6b" stroke-width="1.8"/>
+              <path d="M8.5 11L10.5 13L14 9" stroke="#c86d51" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+              <line x1="16" y1="11" x2="20" y2="11" stroke="#b8a586" stroke-width="1.8" stroke-linecap="round"/>
+              <path d="M8.5 18L10.5 20L14 16" stroke="#6f8f6b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+              <line x1="16" y1="18" x2="20" y2="18" stroke="#b8a586" stroke-width="1.8" stroke-linecap="round"/>
+            </svg>
+          </span>
+          <h2>今日待辦清單</h2>
+        </div>
+        <span class="numeric-clean" id="todoSummary" style="font-size: 0.84rem; color: var(--text-muted);">已完成 0 / 0 項</span>
+      </div>
+
+      <form class="todo-form" id="todoForm">
+        <input
+          type="text"
+          id="todoInput"
+          class="todo-input"
+          placeholder="輸入今天要做的事情（例如：寫報告大綱、回信）..."
+          required
+        />
+        <input
+          type="number"
+          id="todoEstInput"
+          class="todo-input todo-est-input numeric-clean"
+          min="1"
+          max="20"
+          value="1"
+          title="預計需要幾顆番茄"
+          aria-label="預計番茄數"
+        />
+        <button type="submit" class="btn btn-primary btn-add-todo">新增</button>
+      </form>
+
+      <div class="todo-table-wrap">
+        <table class="todo-table">
+          <thead>
+            <tr>
+              <th style="width: 64px; text-align: center;">完成</th>
+              <th>待辦事項</th>
+              <th style="width: 110px; text-align: center;">預計番茄</th>
+              <th style="width: 84px; text-align: center;">操作</th>
+            </tr>
+          </thead>
+          <tbody id="todoTableBody">
+            <tr>
+              <td colspan="4" class="todo-empty">目前還沒有待辦事項，在上方輸入後點擊「新增」吧！</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- 說明與干擾紀錄區 -->
+    <section class="info-grid">
+      <div class="panel">
+        <div class="panel-header" style="margin-bottom: 10px;">
+          <div class="panel-title-wrap">
+            <span class="panel-icon" aria-hidden="true">
+              <!-- 小沙漏插圖 -->
+              <svg width="22" height="22" viewBox="0 0 28 28" fill="none">
+                <rect x="6" y="3" width="16" height="3" rx="1.5" fill="#b8843f"/>
+                <rect x="6" y="22" width="16" height="3" rx="1.5" fill="#b8843f"/>
+                <path d="M8.5 6C8.5 10.5 11.5 12.5 14 14C16.5 12.5 19.5 10.5 19.5 6H8.5Z" fill="#f3ebd8" stroke="#b8843f" stroke-width="1.6"/>
+                <path d="M8.5 22C8.5 17.5 11.5 15.5 14 14C16.5 15.5 19.5 17.5 19.5 22H8.5Z" fill="#e6b978" opacity="0.7" stroke="#b8843f" stroke-width="1.6"/>
+                <path d="M11 9H17L14 12.5L11 9Z" fill="#c86d51" opacity="0.8"/>
+              </svg>
+            </span>
+            <h2>被打斷與時間微調建議</h2>
+          </div>
+        </div>
+        <ul>
+          <li><strong>被打斷怎麼辦：</strong>若中途有突發狀況且需要處理，通常建議這顆番茄作廢或記下干擾時間，等處理完再重新開始。</li>
+          <li><strong>時間可彈性微調：</strong>新手或容易分心可從 <strong class="numeric-clean">15/3 分鐘</strong> 起步；需要深度思考時，也有人改成 <strong class="numeric-clean">50/10 分鐘</strong>。</li>
+          <li><strong>長休息提醒：</strong>每完成 4 個循環，建議安排 <strong class="numeric-clean">15～30 分鐘</strong> 的長休息，讓大腦徹底放鬆。</li>
+        </ul>
+      </div>
+
+      <div class="panel">
+        <div class="panel-header">
+          <div class="panel-title-wrap">
+            <span class="panel-icon" aria-hidden="true">
+              <!-- 小便條紙/筆記本插圖 -->
+              <svg width="22" height="22" viewBox="0 0 28 28" fill="none">
+                <rect x="5" y="4" width="18" height="20" rx="3" fill="#fffcf5" stroke="#c86d51" stroke-width="1.7"/>
+                <path d="M9 4V2.5M14 4V2.5M19 4V2.5" stroke="#b8843f" stroke-width="1.8" stroke-linecap="round"/>
+                <line x1="9" y1="10" x2="19" y2="10" stroke="#d9c9ab" stroke-width="1.8" stroke-linecap="round"/>
+                <line x1="9" y1="14.5" x2="19" y2="14.5" stroke="#d9c9ab" stroke-width="1.8" stroke-linecap="round"/>
+                <line x1="9" y1="19" x2="15" y2="19" stroke="#e6b978" stroke-width="1.8" stroke-linecap="round"/>
+              </svg>
+            </span>
+            <h2>干擾時間紀錄</h2>
+          </div>
+          <button class="btn btn-secondary btn-clear" id="clearLogBtn" type="button">清除</button>
+        </div>
+        <p style="font-size: 0.84rem;">作廢的番茄會記錄在此，方便回顧中斷來源。</p>
+        <ul class="interrupt-list" id="interruptList">
+          <li class="empty-log">目前沒有中斷紀錄，保持很棒！</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- 底部極簡裝飾列 -->
+    <footer class="footer-doodles" aria-hidden="true">
+      <div class="doodle-row">
+        <!-- 一疊書 -->
+        <svg width="36" height="28" viewBox="0 0 36 28" fill="none">
+          <rect x="4" y="16" width="28" height="7" rx="2" fill="#c86d51" opacity="0.85"/>
+          <rect x="6" y="18.2" width="24" height="2.6" rx="1" fill="#fffcf5" opacity="0.7"/>
+          <rect x="7" y="9" width="22" height="7" rx="2" fill="#6f8f6b" opacity="0.85"/>
+          <rect x="9" y="11.2" width="18" height="2.6" rx="1" fill="#fffcf5" opacity="0.7"/>
+          <rect x="10" y="3" width="16" height="6" rx="1.8" fill="#e6b978"/>
+        </svg>
+
+        <!-- 小扁鬧鐘 -->
+        <svg width="26" height="26" viewBox="0 0 32 32" fill="none">
+          <circle cx="9.5" cy="8.5" r="3.5" fill="#e6b978"/>
+          <circle cx="22.5" cy="8.5" r="3.5" fill="#e6b978"/>
+          <circle cx="16" cy="17.5" r="9.5" fill="#c86d51"/>
+          <circle cx="16" cy="17.5" r="6.8" fill="#fffcf5"/>
+          <path d="M16 17.5V13.5M16 17.5L19 19" stroke="#3f3428" stroke-width="1.8" stroke-linecap="round"/>
+        </svg>
+
+        <!-- 小盆栽 -->
+        <svg width="26" height="28" viewBox="0 0 28 30" fill="none">
+          <path d="M8 17H20L18.5 27H9.5L8 17Z" fill="#d9876c"/>
+          <rect x="6.5" y="15" width="15" height="3" rx="1.5" fill="#c86d51"/>
+          <path d="M14 15C14 9 9.5 6 5.5 7.5C7 11.5 10 14 14 15Z" fill="#6f8f6b"/>
+          <path d="M14 15C14 8 18.5 5 22.5 7C21 11 18 13.5 14 15Z" fill="#90ad8b"/>
+        </svg>
+
+        <!-- 熱茶杯 -->
+        <svg width="28" height="26" viewBox="0 0 32 28" fill="none">
+          <path d="M12 6C11 4 13 3 12 1M17 6C16 4 18 3 17 1" stroke="#90ad8b" stroke-width="1.8" stroke-linecap="round"/>
+          <path d="M21 12H23.5C25.5 12 27 13.5 27 15.5C27 17.5 25.5 19 23.5 19H21" stroke="#6f8f6b" stroke-width="2.2" stroke-linecap="round"/>
+          <path d="M7 10H22V17.5C22 21.1 19.1 24 15.5 24H13.5C9.9 24 7 21.1 7 17.5V10Z" fill="#fffcf5" stroke="#6f8f6b" stroke-width="2"/>
+          <ellipse cx="14.5" cy="10" rx="7" ry="1.8" fill="#d9a679"/>
+        </svg>
+      </div>
+      <span>慢慢來，保持自己的專注節奏。</span>
+    </footer>
+  </div>
+
+  <script>
+    // 三種時間模式設定
+    const MODES = {
+      classic: { name: "經典番茄鐘", focus: 25, rest: 5 },
+      efficient: { name: "高效節奏", focus: 52, rest: 17 },
+      brac: { name: "進階 BRAC", focus: 90, rest: 15 }
+    };
+
+    const LONG_BREAK_MIN = 20;
+
+    // 狀態變數
+    let currentModeKey = "classic";
+    let currentPhase = "focus"; // "focus" | "break" | "longBreak"
+    let totalSeconds = MODES.classic.focus * 60;
+    let remainingSeconds = totalSeconds;
+    let timerId = null;
+    let isRunning = false;
+    let completedTotal = 0;
+    let completedInRound = 0;
+    let interruptLogs = [];
+
+    // DOM 節點
+    const timerCard = document.getElementById("timerCard");
+    const phaseBadge = document.getElementById("phaseBadge");
+    const timeDisplay = document.getElementById("timeDisplay");
+    const progressFill = document.getElementById("progressFill");
+    const startPauseBtn = document.getElementById("startPauseBtn");
+    const resetBtn = document.getElementById("resetBtn");
+    const interruptBtn = document.getElementById("interruptBtn");
+    const statusToast = document.getElementById("statusToast");
+    const cycleDots = document.getElementById("cycleDots").querySelectorAll(".dot");
+    const cycleText = document.getElementById("cycleText");
+    const interruptList = document.getElementById("interruptList");
+    const clearLogBtn = document.getElementById("clearLogBtn");
+
+    const modeButtons = document.querySelectorAll(".mode-card");
+    const btnFocusTab = document.getElementById("btnFocusTab");
+    const btnBreakTab = document.getElementById("btnBreakTab");
+    const btnLongBreakTab = document.getElementById("btnLongBreakTab");
+
+    const todoForm = document.getElementById("todoForm");
+    const todoInput = document.getElementById("todoInput");
+    const todoEstInput = document.getElementById("todoEstInput");
+    const todoTableBody = document.getElementById("todoTableBody");
+    const todoSummary = document.getElementById("todoSummary");
+
+    const sceneFocus = document.getElementById("sceneFocus");
+    const sceneBreak = document.getElementById("sceneBreak");
+    const sceneLongBreak = document.getElementById("sceneLongBreak");
+
+    // 格式化秒數為 MM:SS
+    function formatTime(sec) {
+      const m = Math.floor(sec / 60);
+      const s = sec % 60;
+      return `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
+    }
+
+    // 使用 Web Audio API 播放柔和雙音提示音（無須外部音檔）
+    function playChime() {
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        const ctx = new AudioCtx();
+        const now = ctx.currentTime;
+        const notes = [523.25, 659.25]; // C5, E5 柔和和弦雙音
+
+        notes.forEach((freq, idx) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = "sine";
+          osc.frequency.setValueAtTime(freq, now + idx * 0.22);
+          gain.gain.setValueAtTime(0.001, now + idx * 0.22);
+          gain.gain.exponentialRampToValueAtTime(0.18, now + idx * 0.22 + 0.04);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.22 + 0.65);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now + idx * 0.22);
+          osc.stop(now + idx * 0.22 + 0.7);
+        });
+      } catch (err) {
+        // 忽略瀏覽器音訊播放限制錯誤
+      }
+    }
+
+    // 顯示簡短提示訊息
+    function showToast(msg) {
+      statusToast.textContent = msg;
+      setTimeout(() => {
+        if (statusToast.textContent === msg) {
+          statusToast.textContent = "";
+        }
+      }, 4500);
+    }
+
+    // 更新畫面狀態與瀏覽器標題
+    function updateUI() {
+      const mode = MODES[currentModeKey];
+      const formatted = formatTime(remainingSeconds);
+      timeDisplay.textContent = formatted;
+      document.title = `${formatted}｜${mode.name}`;
+
+      const progress = totalSeconds > 0 ? ((totalSeconds - remainingSeconds) / totalSeconds) * 100 : 0;
+      progressFill.style.width = `${Math.min(100, Math.max(0, progress))}%`;
+
+      const isBreak = currentPhase !== "focus";
+      timerCard.classList.toggle("is-break", isBreak);
+
+      // 切換階段對應的療癒小插圖
+      sceneFocus.classList.toggle("active", currentPhase === "focus");
+      sceneBreak.classList.toggle("active", currentPhase === "break");
+      sceneLongBreak.classList.toggle("active", currentPhase === "longBreak");
+
+      if (currentPhase === "focus") {
+        phaseBadge.textContent = `專注中・${mode.name}`;
+        startPauseBtn.textContent = isRunning ? "暫停專注" : "開始專注";
+      } else if (currentPhase === "break") {
+        phaseBadge.textContent = `休息一下・${mode.rest} 分鐘`;
+        startPauseBtn.textContent = isRunning ? "暫停休息" : "開始休息";
+      } else {
+        phaseBadge.textContent = `長休息・建議 15～30 分鐘`;
+        startPauseBtn.textContent = isRunning ? "暫停休息" : "開始長休息";
+      }
+
+      btnFocusTab.classList.toggle("active", currentPhase === "focus");
+      btnBreakTab.classList.toggle("active", currentPhase === "break");
+      btnLongBreakTab.classList.toggle("active", currentPhase === "longBreak");
+      interruptBtn.style.display = currentPhase === "focus" ? "inline-block" : "none";
+
+      cycleDots.forEach((dot, i) => {
+        dot.classList.toggle("done", i < completedInRound);
+      });
+      cycleText.textContent = `已完成 ${completedInRound} / 4 個循環（累積 ${completedTotal} 顆）`;
+    }
+
+    // 停止計時
+    function stopTimer() {
+      clearInterval(timerId);
+      timerId = null;
+      isRunning = false;
+    }
+
+    // 切換階段（專注 / 短休息 / 長休息）
+    function setPhase(phase, autoStart = false) {
+      stopTimer();
+      currentPhase = phase;
+      const mode = MODES[currentModeKey];
+      if (phase === "focus") {
+        totalSeconds = mode.focus * 60;
+      } else if (phase === "break") {
+        totalSeconds = mode.rest * 60;
+      } else {
+        totalSeconds = LONG_BREAK_MIN * 60;
+      }
+      remainingSeconds = totalSeconds;
+      updateUI();
+      if (autoStart) startTimer();
+    }
+
+    // 階段倒數完成處理
+    function handlePhaseComplete() {
+      stopTimer();
+      playChime();
+
+      if (currentPhase === "focus") {
+        completedTotal += 1;
+        completedInRound += 1;
+        if (completedInRound >= 4) {
+          showToast("已完成 4 個循環！建議長休息 15～30 分鐘。");
+          setPhase("longBreak");
+        } else {
+          showToast("專注完成！起來伸展休息一下吧。");
+          setPhase("break");
+        }
+      } else if (currentPhase === "longBreak") {
+        completedInRound = 0;
+        showToast("長休息結束，開始新一輪 4 個循環吧！");
+        setPhase("focus");
+      } else {
+        showToast("休息結束，準備進入下一段專注！");
+        setPhase("focus");
+      }
+    }
+
+    // 開始計時
+    function startTimer() {
+      if (isRunning) return;
+      isRunning = true;
+      timerId = setInterval(() => {
+        if (remainingSeconds > 0) {
+          remainingSeconds -= 1;
+          updateUI();
+        } else {
+          handlePhaseComplete();
+        }
+      }, 1000);
+      updateUI();
+    }
+
+    // 渲染干擾時間紀錄
+    function renderInterruptLogs() {
+      if (interruptLogs.length === 0) {
+        interruptList.innerHTML = '<li class="empty-log">目前沒有中斷紀錄，保持很棒！</li>';
+        return;
+      }
+      interruptList.innerHTML = interruptLogs
+        .map(item => `
+          <li class="interrupt-item numeric-clean">
+            <span>${item.mode}（剩餘 ${item.left}）</span>
+            <span>${item.time}</span>
+          </li>
+        `)
+        .join("");
+    }
+
+    // 事件監聽綁定
+    startPauseBtn.addEventListener("click", () => {
+      if (isRunning) {
+        stopTimer();
+        updateUI();
+      } else {
+        startTimer();
+      }
+    });
+
+    resetBtn.addEventListener("click", () => {
+      setPhase(currentPhase);
+      showToast("已重設目前階段時間。");
+    });
+
+    interruptBtn.addEventListener("click", () => {
+      const now = new Date();
+      const timeStr = `${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}`;
+      interruptLogs.unshift({
+        mode: MODES[currentModeKey].name,
+        left: formatTime(remainingSeconds),
+        time: timeStr
+      });
+      renderInterruptLogs();
+      setPhase("focus");
+      showToast("已將此顆番茄作廢並記下干擾時間，處理完再重新開始。");
+    });
+
+    clearLogBtn.addEventListener("click", () => {
+      interruptLogs = [];
+      renderInterruptLogs();
+    });
+
+    modeButtons.forEach(btn => {
+      btn.addEventListener("click", () => {
+        modeButtons.forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        currentModeKey = btn.dataset.mode;
+        setPhase("focus");
+      });
+    });
+
+    btnFocusTab.addEventListener("click", () => setPhase("focus"));
+    btnBreakTab.addEventListener("click", () => setPhase("break"));
+    btnLongBreakTab.addEventListener("click", () => setPhase("longBreak"));
+
+    // 今日待辦清單功能（自動儲存在 localStorage）
+    const TODO_STORAGE_KEY = "warm_pomodoro_todos_v1";
+    let todos = [];
+
+    function loadTodos() {
+      try {
+        const saved = localStorage.getItem(TODO_STORAGE_KEY);
+        if (saved) {
+          todos = JSON.parse(saved);
+        }
+      } catch (e) {
+        todos = [];
+      }
+    }
+
+    function saveTodos() {
+      try {
+        localStorage.setItem(TODO_STORAGE_KEY, JSON.stringify(todos));
+      } catch (e) {
+        // 忽略瀏覽器儲存限制
+      }
+    }
+
+    function renderTodos() {
+      const doneCount = todos.filter(t => t.done).length;
+      todoSummary.textContent = `已完成 ${doneCount} / ${todos.length} 項`;
+
+      if (todos.length === 0) {
+        todoTableBody.innerHTML = '<tr><td colspan="4" class="todo-empty">目前還沒有待辦事項，在上方輸入後點擊「新增」吧！</td></tr>';
+        return;
+      }
+
+      todoTableBody.innerHTML = todos
+        .map((todo, idx) => `
+          <tr class="todo-row ${todo.done ? "done" : ""}">
+            <td style="text-align: center;">
+              <input type="checkbox" class="todo-check" data-index="${idx}" ${todo.done ? "checked" : ""} aria-label="標記完成" />
+            </td>
+            <td class="todo-task-text"></td>
+            <td style="text-align: center;">
+              <span class="todo-badge numeric-clean">${todo.est} 顆</span>
+            </td>
+            <td style="text-align: center;">
+              <button type="button" class="btn-del-todo" data-index="${idx}">刪除</button>
+            </td>
+          </tr>
+        `)
+        .join("");
+
+      // 安全填入文字內容，避免 XSS
+      const textCells = todoTableBody.querySelectorAll(".todo-task-text");
+      todos.forEach((todo, idx) => {
+        if (textCells[idx]) {
+          textCells[idx].textContent = todo.text;
+        }
+      });
+    }
+
+    todoForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const text = todoInput.value.trim();
+      if (!text) return;
+      const est = Math.max(1, Math.min(20, parseInt(todoEstInput.value, 10) || 1));
+      todos.push({ text, est, done: false });
+      saveTodos();
+      renderTodos();
+      todoInput.value = "";
+      todoEstInput.value = "1";
+      todoInput.focus();
+    });
+
+    todoTableBody.addEventListener("change", (e) => {
+      if (e.target.classList.contains("todo-check")) {
+        const idx = Number(e.target.dataset.index);
+        if (todos[idx]) {
+          todos[idx].done = e.target.checked;
+          saveTodos();
+          renderTodos();
+        }
+      }
+    });
+
+    todoTableBody.addEventListener("click", (e) => {
+      if (e.target.classList.contains("btn-del-todo")) {
+        const idx = Number(e.target.dataset.index);
+        todos.splice(idx, 1);
+        saveTodos();
+        renderTodos();
+      }
+    });
+
+    // 初始化畫面
+    loadTodos();
+    renderTodos();
+    updateUI();
+  </script>
+</body>
+</html>
